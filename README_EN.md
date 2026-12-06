@@ -32,7 +32,10 @@ Most existing Bilibili skills only fetch soft subtitles — they fail on:
 |---|---|---|---|
 | **1. Fast Path** | Pure-Python WBI official/AI subtitle API | **1–2s** | macOS / Linux / Windows |
 | **2. Offline ASR** | `ffmpeg` + `whisper-cli` (Metal GPU, `--lang auto`) | **~30s** per 10 min video | macOS / Linux / Windows |
-| **3. Offline OCR** | `ffmpeg` frame sampling + native macOS `Vision` OCR + dedup | **~22s** per 5 min video | macOS |
+| **3. Offline OCR** | `ffmpeg` frame sampling + native macOS `Vision` OCR + dedup | **~22s** per 5 min video | **macOS only** (Windows / Linux not yet supported) |
+
+> [!NOTE]
+> **Platform Limitation**: Tier 1 (Subtitles) and Tier 2 (Offline `whisper.cpp` ASR) support **macOS / Windows / Linux**. **Tier 3 (On-screen Vision OCR for silent / BGM-only text videos) relies on Apple's native `Vision.framework` and is not yet supported on Windows or Linux.** Under `--mode auto`, non-macOS systems skip the OCR fallback gracefully instead of crashing.
 
 ---
 
@@ -108,7 +111,7 @@ python3 scripts/read_bili.py "BV1xxxxxxxxx" --page 2 --out /tmp/bili.md
 ## Platform Notes
 
 - **Tier 1 (Subtitles)** and **Tier 2 (Offline Whisper ASR)** work cross-platform (macOS, Linux, Windows).
-- **Tier 3 (Vision OCR)** uses Apple's native `Vision.framework` (`scripts/vision_ocr.swift`), compiled automatically on first OCR run into `~/.cache/bilibili-video-reader/vision_ocr` (requires macOS + Xcode Command Line Tools).
+- **Tier 3 (Vision OCR)** uses Apple's native `Vision.framework` (`scripts/vision_ocr.swift`), and is **currently macOS-only (Windows / Linux not yet supported)**. It compiles automatically on first OCR run into `~/.cache/bilibili-video-reader/vision_ocr` (requires macOS + Xcode Command Line Tools); on Windows / Linux, `--mode auto` skips the OCR fallback gracefully.
 
 ## License
 

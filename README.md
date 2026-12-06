@@ -32,7 +32,10 @@
 |---|---|---|---|
 | **1. 极速字幕** | 纯 Python WBI 签名直拉 B 站官方 / AI 字幕 | **1–2 秒** | macOS / Linux / Windows |
 | **2. 离线语音转写** | `ffmpeg` + `whisper-cli`（Metal GPU，`--lang auto` 自动语种） | **约 30 秒** / 10 分钟视频 | macOS / Linux / Windows |
-| **3. 离线画面 OCR** | `ffmpeg` 抽帧 + macOS 原生 `Vision` OCR + 连续帧去重 | **约 22 秒** / 5 分钟视频 | macOS |
+| **3. 离线画面 OCR** | `ffmpeg` 抽帧 + macOS 原生 `Vision` OCR + 连续帧去重 | **约 22 秒** / 5 分钟视频 | **仅 macOS**（暂不支持 Windows / Linux） |
+
+> [!NOTE]
+> **平台限制说明**：Tier 1（字幕直拉）与 Tier 2（离线 `whisper.cpp` 语音转写）支持 **macOS / Windows / Linux**；**Tier 3（无配音图文视频画面 OCR）依赖 Apple 原生 `Vision.framework`，目前暂不支持 Windows 和 Linux**。在 Windows / Linux 上使用默认 `--mode auto` 不会报错崩溃，仅跳过画面 OCR 兜底。
 
 ---
 
@@ -108,7 +111,7 @@ python3 scripts/read_bili.py "BV1xxxxxxxxx" --page 2 --out /tmp/bili.md
 ## 平台说明
 
 - **Tier 1（字幕直拉）** 与 **Tier 2（离线 Whisper 转写）** 跨平台通用（macOS / Linux / Windows）。
-- **Tier 3（画面 OCR）** 调用 Apple 原生 `Vision.framework`（源码见 `scripts/vision_ocr.swift`），首次运行 OCR 时自动编译缓存至 `~/.cache/bilibili-video-reader/vision_ocr`（需 macOS 与 Xcode Command Line Tools）。
+- **Tier 3（画面 OCR）** 调用 Apple 原生 `Vision.framework`（源码见 `scripts/vision_ocr.swift`），**目前仅支持 macOS，暂不支持 Windows / Linux**。首次运行 OCR 时自动编译缓存至 `~/.cache/bilibili-video-reader/vision_ocr`（需 macOS 与 Xcode Command Line Tools）；在 Windows / Linux 上运行 `--mode auto` 会自动跳过 OCR 兜底。
 
 ## 开源协议
 
