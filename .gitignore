@@ -1,0 +1,18 @@
+# Compiled binaries & caches
+scripts/vision_ocr
+__pycache__/
+*.py[cod]
+*.bin
+*.part
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Local credentials & outputs
+credential.json
+.bili_cookie
+*.srt
+*.wav
+*.m4s
