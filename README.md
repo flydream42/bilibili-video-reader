@@ -69,7 +69,7 @@ curl -fL -o ~/.cache/whisper/ggml-large-v3-turbo-q5_0.bin \
 
 ### 3. 可选：一次性扫码登录（解锁 1–2 秒字幕极速通道）
 
-B 站获取官方 / AI 字幕接口需要登录态（`SESSDATA`）。运行内置扫码脚本一次即可——同时解析 HTTP `Set-Cookie` 响应头和回调参数，自动保存至 `~/.bilibili-cli/credential.json`（权限 `600`），**完全不碰 Chrome 钥匙串**：
+B 站获取官方 / AI 字幕接口需要登录态（`SESSDATA`）。运行内置扫码脚本一次即可——同时解析 HTTP `Set-Cookie` 响应头和回调参数，自动保存至 `~/.config/bilibili-video-reader/credential.json`（权限 `600`），**完全不碰 Chrome 钥匙串或其他工具配置**：
 
 ```bash
 uv run --with qrcode python3 scripts/bili_qr_login.py

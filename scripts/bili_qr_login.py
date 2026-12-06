@@ -4,8 +4,8 @@ Standalone Bilibili Web QR login helper.
 
 Extracts SESSDATA / bili_jct / DedeUserID from BOTH HTTP Set-Cookie headers
 (via CookieJar) and the callback URL query string, fetches buvid3/buvid4,
-and saves to ~/.bilibili-cli/credential.json (chmod 600) — compatible with
-both bilibili-video-reader and bilibili-cli without touching browser Keychain.
+and saves to ~/.config/bilibili-video-reader/credential.json (chmod 600)
+without touching browser Keychain or other tools' configuration files.
 """
 
 import glob
@@ -33,7 +33,7 @@ UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
-CRED_DIR = os.path.expanduser("~/.bilibili-cli")
+CRED_DIR = os.path.expanduser("~/.config/bilibili-video-reader")
 CRED_FILE = os.path.join(CRED_DIR, "credential.json")
 
 

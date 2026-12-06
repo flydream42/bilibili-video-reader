@@ -36,8 +36,8 @@ UA = (
 )
 
 CRED_CANDIDATES = [
-    os.path.expanduser("~/.bilibili-cli/credential.json"),
     os.path.expanduser("~/.config/bilibili-video-reader/credential.json"),
+    os.path.expanduser("~/.bilibili-cli/credential.json"),
 ]
 
 MODEL_SEARCH_DIRS = [
@@ -503,7 +503,7 @@ def main():
     ap.add_argument("--prompt", default="", help="Optional initial prompt for whisper-cli")
     ap.add_argument("--srt", action="store_true", help="Output timestamped SRT when running offline ASR")
     ap.add_argument("--ocr-interval", type=int, default=3, help="Frame sampling interval in seconds for OCR (default: 3)")
-    ap.add_argument("--comments", type=int, default=8, help="Number of top comments to include (0 to skip)")
+    ap.add_argument("--comments", type=int, default=0, help="Number of top comments to include (default: 0; opt-in)")
     ap.add_argument("--danmaku", type=int, default=0, help="Number of sampled danmaku lines to include (0 to skip)")
     ap.add_argument("--out", default="", help="Optional path to save full markdown output")
     args = ap.parse_args()

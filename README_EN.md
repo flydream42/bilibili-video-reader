@@ -69,7 +69,7 @@ curl -fL -o ~/.cache/whisper/ggml-large-v3-turbo-q5_0.bin \
 
 ### 3. Optional: One-Time QR Login (Unlocks 1–2s Subtitle Fast Path)
 
-Bilibili requires login cookies (`SESSDATA`) to access official/AI subtitles. Run the bundled QR login helper once — it captures cookies from both HTTP `Set-Cookie` headers and the callback URL, saves to `~/.bilibili-cli/credential.json` (`chmod 600`), and never touches Chrome Keychain:
+Bilibili requires login cookies (`SESSDATA`) to access official/AI subtitles. Run the bundled QR login helper once — it captures cookies from both HTTP `Set-Cookie` headers and the callback URL, saves to `~/.config/bilibili-video-reader/credential.json` (`chmod 600`), and never touches Chrome Keychain or other tools' configuration files:
 
 ```bash
 uv run --with qrcode python3 scripts/bili_qr_login.py
