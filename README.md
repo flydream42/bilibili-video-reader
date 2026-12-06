@@ -1,47 +1,60 @@
+<div align="center">
+
+<img src="./assets/bilibili-icon.svg" width="76" height="76" alt="Bilibili Video Reader" />
+
 # bilibili-video-reader
 
-An AI Agent Skill & standalone CLI to read, transcribe, OCR, and summarize **any** Bilibili (B站) video locally — covering soft subtitles, hardcoded foreign-language videos, and silent/BGM-only text videos with **zero cloud media upload** and **zero Python third-party dependencies**.
+**面向 AI Agent 的 B 站视频全本地读取技能与 CLI 工具**
 
-一个面向 AI Agent（Alma / Claude Code / Codex 等）的 B 站视频读取技能与独立命令行工具，采用**三级全本地自动兜底管线**，覆盖官方字幕、无字幕/外语硬字幕、以及纯画面无配音图文视频，全程零云端上传、零音频 Token 消耗。
+**简体中文** | [English](./README_EN.md)
+
+[![Platform](https://img.shields.io/badge/Bilibili-Agent%20Skill-00A1D6?logo=bilibili&logoColor=white)](https://github.com/flydream42/bilibili-video-reader)
+[![Python](https://img.shields.io/badge/Python-3.9%2B%20Stdlib%20Only-3776AB?logo=python&logoColor=white)](./scripts/read_bili.py)
+[![Whisper.cpp](https://img.shields.io/badge/ASR-whisper.cpp%20Metal-black?logo=apple&logoColor=white)](https://github.com/ggml-org/whisper.cpp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
+</div>
 
 ---
 
-## Why This Exists / 为什么做这个
+一个面向 AI Agent（**Alma / Claude Code / Codex** 等）的 B 站视频读取技能与独立命令行工具，采用**三级全本地自动兜底管线**，一站式覆盖官方/AI 软字幕、无字幕/外语硬字幕、以及纯画面无配音图文视频——**零云端音视频上传、零音频 Token 消耗、零第三方 Python 依赖**。
 
-Most existing Bilibili skills only fetch soft subtitles — they break on:
-- Videos without CC/AI subtitles (e.g. translated tech reviews with burned-in bilingual subtitles)
-- Silent / BGM-only on-screen text videos (very common on Bilibili)
-- Users who don't want to install heavy `PyTorch` + `PaddleOCR` stacks or upload 20-minute videos to cloud APIs
+## 为什么做这个？
 
-`bilibili-video-reader` solves all three in one command:
+市面上大多数 B 站总结技能只拉取 B 站软字幕，一碰到下面几类高频场景就直接失效：
+- **没有 CC / AI 字幕的视频**（例如压进画面的双语硬字幕科技评测、搬运熟肉）；
+- **纯 BGM + 画面文字稿、没有人声配音的视频**（B 站科普/锐评区极为常见）；
+- **不想为了看个视频折腾几百 MB 的 PyTorch + PaddleOCR 环境**，也不想把十几分钟的视频传到云端烧音频 Token。
 
-| Tier | Strategy | Typical Speed (Apple Silicon) | Works On |
+`bilibili-video-reader` 用一条命令自动串联三级本地管线：
+
+| 层级 | 方案 | 典型耗时（Apple Silicon） | 支持平台 |
 |---|---|---|---|
-| **1. Fast Path** | Pure-Python WBI official/AI subtitle API | **1–2s** | macOS / Linux / Windows |
-| **2. Offline ASR** | `ffmpeg` + `whisper-cli` (Metal GPU, `--lang auto`) | **~30s** per 10 min video | macOS / Linux / Windows |
-| **3. Offline OCR** | `ffmpeg` frame sampling + native macOS `Vision` OCR + dedup | **~22s** per 5 min video | macOS |
+| **1. 极速字幕** | 纯 Python WBI 签名直拉 B 站官方 / AI 字幕 | **1–2 秒** | macOS / Linux / Windows |
+| **2. 离线语音转写** | `ffmpeg` + `whisper-cli`（Metal GPU，`--lang auto` 自动语种） | **约 30 秒** / 10 分钟视频 | macOS / Linux / Windows |
+| **3. 离线画面 OCR** | `ffmpeg` 抽帧 + macOS 原生 `Vision` OCR + 连续帧去重 | **约 22 秒** / 5 分钟视频 | macOS |
 
 ---
 
-## Installation / 安装
+## 安装
 
-### As an Agent Skill (Alma / Claude Code / Codex)
+### 1. 安装为 AI Agent 技能（Alma / Claude Code / Codex）
 
 ```bash
-# Via skills.sh / npx skills
+# 通过 skills.sh / npx skills 安装
 npx skills add flydream42/bilibili-video-reader
 
-# Or via Alma CLI
+# 或通过 Alma CLI 安装
 alma skill install flydream42/bilibili-video-reader
 ```
 
-### Local Dependencies (macOS / Apple Silicon)
+### 2. 安装本地基础依赖（macOS / Apple Silicon）
 
 ```bash
 brew install ffmpeg whisper-cpp
 ```
 
-Download a multilingual `whisper.cpp` model (recommended: `ggml-large-v3-turbo-q5_0.bin`, ~547 MB, supports 99 languages including Chinese/English/Japanese):
+下载多语言 `whisper.cpp` 模型（推荐 `ggml-large-v3-turbo-q5_0.bin`，约 547 MB，原生支持中/英/日等 99 种语言）：
 
 ```bash
 mkdir -p ~/.cache/whisper
@@ -49,11 +62,11 @@ curl -fL -o ~/.cache/whisper/ggml-large-v3-turbo-q5_0.bin \
   "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"
 ```
 
-> Mainland China mirror (ModelScope): you can also place the `.bin` model into `~/.cache/whisper/` or point `WHISPER_MODEL=/path/to/model.bin`.
+> 国内环境也可从 ModelScope 下载同名 `.bin` 模型放进 `~/.cache/whisper/`，或通过环境变量 `WHISPER_MODEL=/path/to/model.bin` 指定路径。
 
-### Optional: One-Time QR Login (Unlocks 1–2s Subtitle Fast Path)
+### 3. 可选：一次性扫码登录（解锁 1–2 秒字幕极速通道）
 
-Bilibili requires login cookies (`SESSDATA`) to access official/AI subtitles. Run the bundled QR login script once (extracts cookies from both HTTP `Set-Cookie` headers and callback URL, saves to `~/.bilibili-cli/credential.json` with `chmod 600`, and never touches Chrome Keychain):
+B 站获取官方 / AI 字幕接口需要登录态（`SESSDATA`）。运行内置扫码脚本一次即可——同时解析 HTTP `Set-Cookie` 响应头和回调参数，自动保存至 `~/.bilibili-cli/credential.json`（权限 `600`），**完全不碰 Chrome 钥匙串**：
 
 ```bash
 uv run --with qrcode python3 scripts/bili_qr_login.py
@@ -61,42 +74,42 @@ uv run --with qrcode python3 scripts/bili_qr_login.py
 
 ---
 
-## Usage / 用法
+## 用法
 
 ```bash
-# Auto mode: Subtitle -> Offline Whisper ASR -> Auto OCR fallback for silent videos
+# 自动模式（推荐）：软字幕 → 离线 Whisper GPU 转写 → 无配音视频自动兜底 Vision OCR
 python3 scripts/read_bili.py "https://b23.tv/xxxxxxx"
 python3 scripts/read_bili.py "BV1xxxxxxxxx"
 
-# Metadata & top comments only (instant)
+# 仅拉取标题、简介与热门评论（秒出）
 python3 scripts/read_bili.py "BV1xxxxxxxxx" --mode meta --comments 10
 
-# Force offline Whisper ASR (e.g. English/Japanese hardcoded-subtitle videos)
+# 强制走离线 Whisper 转写（适合外语硬字幕或无软字幕视频）
 python3 scripts/read_bili.py "BV1xxxxxxxxx" --mode asr --lang auto
 
-# Force macOS Vision OCR directly (for silent / BGM-only text videos)
+# 强制走 macOS 原生 Vision OCR（适合已知无配音的纯图文/PPT 视频）
 python3 scripts/read_bili.py "BV1xxxxxxxxx" --mode ocr --ocr-interval 3
 
-# Multi-part video + save to file
+# 多 P 视频指定分 P + 保存到文件
 python3 scripts/read_bili.py "BV1xxxxxxxxx" --page 2 --out /tmp/bili.md
 ```
 
 ---
 
-## Benchmarks (Apple Silicon M5) / 实测参考
+## 实测耗时（Apple Silicon M5）
 
-- **18m 44s Chinese video (with AI subtitle)**: `2.2s` via Tier 1 (`WBI subtitle`)
-- **18m 44s Chinese video (offline ASR)**: `67s` via Tier 2 (`whisper-cli` Metal GPU, `ggml-large-v3-turbo-q5_0.bin`)
-- **10m 05s English video (hardcoded bilingual subtitles, no soft CC)**: `29.6s` via Tier 2 (`--lang auto`)
-- **04m 45s silent / BGM-only on-screen text video**: `22s` via Tier 3 (`ffmpeg` + native macOS `Vision` OCR)
+- **18 分 44 秒 中文视频（带 AI 字幕）**：`2.2 秒`（Tier 1 · WBI 字幕直拉）
+- **18 分 44 秒 中文视频（离线语音转写）**：`67 秒`（Tier 2 · `whisper-cli` Metal GPU，`ggml-large-v3-turbo-q5_0.bin`）
+- **10 分 05 秒 英文硬字幕科技评测（无软字幕）**：`29.6 秒`（Tier 2 · `--lang auto` 自动识别英文）
+- **04 分 45 秒 纯 BGM 画面文字视频（无配音）**：`22 秒`（Tier 3 · `ffmpeg` + macOS 原生 Vision OCR）
 
 ---
 
-## Platform Notes
+## 平台说明
 
-- **Tier 1 (Subtitles)** and **Tier 2 (Offline Whisper ASR)** work cross-platform (macOS, Linux, Windows).
-- **Tier 3 (Vision OCR)** uses Apple's native `Vision.framework` (`scripts/vision_ocr.swift`), compiled automatically on first OCR run into `~/.cache/bilibili-video-reader/vision_ocr` (requires macOS + Xcode Command Line Tools).
+- **Tier 1（字幕直拉）** 与 **Tier 2（离线 Whisper 转写）** 跨平台通用（macOS / Linux / Windows）。
+- **Tier 3（画面 OCR）** 调用 Apple 原生 `Vision.framework`（源码见 `scripts/vision_ocr.swift`），首次运行 OCR 时自动编译缓存至 `~/.cache/bilibili-video-reader/vision_ocr`（需 macOS 与 Xcode Command Line Tools）。
 
-## License
+## 开源协议
 
-[MIT](./LICENSE)
+[MIT License](./LICENSE)
